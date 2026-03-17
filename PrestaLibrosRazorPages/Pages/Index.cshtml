@@ -1,0 +1,68 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Listado de Libros";
+}
+
+<h1>Listado de Libros</h1>
+
+
+@if (TempData["MsgCreate"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["MsgCreate"]
+    </div>
+}
+
+<p><a asp-page="Create" class="btn btn-primary">Nuevo Libro</a></p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Título</th>
+            <th>Autor</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var libro in Model.Libros)
+        {
+            <tr>
+                <td>@libro.Titulo</td>
+                <td>@libro.Autor</td>
+
+                <td>
+
+                    @if (libro.Disponible)
+                    {
+                        <span class="badge bg-success">Disponible</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Prestado a @libro.PrestadoA</span>
+                    }
+
+                </td>
+
+                <td>
+                    <a asp-page="Edit" asp-route-id="@libro.Id" class="btn btn-primary btn-sm">Editar</a>
+
+                    @if (libro.Disponible)
+                    {
+                        <a asp-page="Prestar" asp-route-id="@libro.Id" class="btn btn-success btn-sm">Prestar</a>
+                    }
+
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+
+
+
+
+
+

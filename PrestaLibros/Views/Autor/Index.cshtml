@@ -1,0 +1,53 @@
+@model List<Autor>
+
+@{
+    ViewData["Title"] = "Gestión de Autores";
+}
+
+<!-- Título principal -->
+<h1>Listado de Autores</h1>
+
+<!-- Mensaje de éxito si existe en TempData -->
+@if (TempData["MsgCreate"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["MsgCreate"]
+    </div>
+}
+
+<!-- Botón para crear un nuevo autor -->
+<p>
+    <a asp-controller="Autor" asp-action="Create" class="btn btn-primary">
+        <span class="glyphicon glyphicon-plus"></span> Nuevo Autor
+    </a>
+</p>
+
+<!-- Tabla de autores -->
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Nombre</th>
+            <th>Apellido</th>
+            <th>Nombre Completo</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- Iterar sobre la lista de autores -->
+        @foreach (var autor in Model)
+        {
+            <tr>
+                <td>@autor.Nombre</td>
+                <td>@autor.Apellido</td>
+                <td>@autor.NombreCompleto</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Mensaje si no hay autores -->
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info" role="alert">
+        No hay autores registrados. <a asp-controller="Autor" asp-action="Create">Crear uno</a>
+    </div>
+}

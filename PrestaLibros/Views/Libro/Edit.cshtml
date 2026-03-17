@@ -1,0 +1,73 @@
+﻿@model LibroEditViewModel
+
+@{
+    ViewData["Title"] = "Editar Libro";
+}
+
+<!-- Título de la página -->
+<h2>@ViewData["Title"]</h2>
+
+<!-- Formulario para editar un libro existente -->
+<form asp-controller="Libro" asp-action="Edit" method="post">
+    <!-- Token antiforgery para seguridad -->
+    @Html.AntiForgeryToken()
+
+    <!-- Campo oculto: Id del libro -->
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="Disponible" />
+    <input type="hidden" asp-for="PrestadoA" />
+    <input type="hidden" asp-for="FechaPrestamo" />
+
+    <!-- Campo: Título -->
+    <div class="form-group mb-3">
+        <label asp-for="Titulo" class="form-label">Título</label>
+        <input asp-for="Titulo" class="form-control" />
+        <!-- Mostrar errores de validación del ViewModel -->
+        <span asp-validation-for="Titulo" class="text-danger"></span>
+    </div>
+
+    <!-- Campo: Autor (dropdown desde ViewModel) -->
+    <div class="form-group mb-3">
+        <label asp-for="AutorId" class="form-label">Autor</label>
+        <!-- Seleccionar autor desde la lista del ViewModel con preselección -->
+        <select asp-for="AutorId" class="form-control">
+            <option value="">-- Seleccione un autor --</option>
+            @foreach (var autor in Model.Autores)
+            {
+                <option value="@autor.Id" selected="@(Model.AutorId == autor.Id)">@autor.NombreCompleto</option>
+            }
+        </select>
+        <!-- Mostrar errores de validación del ViewModel -->
+        <span asp-validation-for="AutorId" class="text-danger"></span>
+    </div>
+
+    <!-- Campo: Género (dropdown desde ViewModel) -->
+    <div class="form-group mb-3">
+        <label asp-for="GeneroId" class="form-label">Género</label>
+        <!-- Seleccionar género desde la lista del ViewModel con preselección -->
+        <select asp-for="GeneroId" class="form-control">
+            <option value="">-- Seleccione un género --</option>
+            @foreach (var genero in Model.Generos)
+            {
+                <option value="@genero.Id" selected="@(Model.GeneroId == genero.Id)">@genero.Nombre</option>
+            }
+        </select>
+        <!-- Mostrar errores de validación del ViewModel -->
+        <span asp-validation-for="GeneroId" class="text-danger"></span>
+    </div>
+
+    <!-- Campo: Año de Publicación -->
+    <div class="form-group mb-3">
+        <label asp-for="AnioPublicacion" class="form-label">Año de Publicación</label>
+        <input asp-for="AnioPublicacion" class="form-control" />
+        <!-- Mostrar errores de validación del ViewModel -->
+        <span asp-validation-for="AnioPublicacion" class="text-danger"></span>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="form-group">
+        <input type="submit" value="Guardar" class="btn btn-primary" />
+        <a asp-controller="Libro" asp-action="Index" class="btn btn-secondary">Cancelar</a>
+    </div>
+
+</form>
