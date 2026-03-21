@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using PrestaLibros.Data;
 using PrestaLibros.Entidades;
 using PrestaLibros.Services.Interfaces;

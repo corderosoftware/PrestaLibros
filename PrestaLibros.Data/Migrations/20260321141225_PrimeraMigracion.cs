@@ -1,11 +1,14 @@
+﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
+#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
+
 namespace PrestaLibros.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class PrimeraMigracion : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -96,9 +99,9 @@ namespace PrestaLibros.Data.Migrations
                 columns: new[] { "Id", "AnioPublicacion", "AutorId", "Disponible", "FechaPrestamo", "GeneroId", "PrestadoA", "Titulo" },
                 values: new object[,]
                 {
-                    { 1, 1967, 1, true, new DateTime(2026, 3, 14, 11, 56, 41, 449, DateTimeKind.Local).AddTicks(7640), 1, "", "Cien Años de Soledad" },
-                    { 2, 1605, 2, true, new DateTime(2026, 3, 14, 11, 56, 41, 449, DateTimeKind.Local).AddTicks(7645), 4, "", "Don Quijote de la Mancha" },
-                    { 3, 2001, 3, true, new DateTime(2026, 3, 14, 11, 56, 41, 449, DateTimeKind.Local).AddTicks(7648), 5, "", "La Sombra del Viento" }
+                    { 1, 1967, 1, true, new DateTime(2026, 3, 14, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, "", "Cien Años de Soledad" },
+                    { 2, 1605, 2, true, new DateTime(2026, 3, 14, 0, 0, 0, 0, DateTimeKind.Unspecified), 4, "", "Don Quijote de la Mancha" },
+                    { 3, 2001, 3, true, new DateTime(2026, 3, 14, 0, 0, 0, 0, DateTimeKind.Unspecified), 5, "", "La Sombra del Viento" }
                 });
 
             migrationBuilder.CreateIndex(
