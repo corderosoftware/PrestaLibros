@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PrestaLibros.Data.Configurations;
 using PrestaLibros.Entidades;
@@ -9,7 +10,7 @@ namespace PrestaLibros.Data
     /// Gestiona todas las entidades del sistema: Autores, Géneros y Libros.
     /// Implementa Fluent API centralizado mediante clases de configuración.
     /// </summary>
-    public class PrestaLibrosDbContext : DbContext
+    public class PrestaLibrosDbContext : IdentityDbContext<Usuario>
     {
         /// <summary>
         /// Constructor del DbContext.
@@ -39,6 +40,8 @@ namespace PrestaLibros.Data
         /// </summary>
         public DbSet<Libro> Libros { get; set; }
 
+        public DbSet<Prestamo> Prestamos { get; set; }
+
         /// <summary>
         /// Configura el modelo de datos mediante Fluent API.
         /// Registra todas las configuraciones de entidades y aplica datos semilla.
@@ -52,6 +55,14 @@ namespace PrestaLibros.Data
             modelBuilder.ApplyConfiguration(new AutorConfiguration());
             modelBuilder.ApplyConfiguration(new GeneroConfiguration());
             modelBuilder.ApplyConfiguration(new LibroConfiguration());
+            modelBuilder.ApplyConfiguration(new PrestamoConfiguration());
+
+            /*
+            modelBuilder.Entity<Usuario>(entity =>
+            {
+                entity.ToTable("Usuarios"); // Cambia el nombre de la tabla de Identity
+            });
+            */
 
             // Aplicar datos semilla
             SeedData(modelBuilder);

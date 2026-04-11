@@ -1,5 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using PrestaLibros.Data;
+﻿using PrestaLibros.Data.Repositories.Interfaces;
 using PrestaLibros.Entidades;
 using PrestaLibros.Services.Interfaces;
 
@@ -12,6 +11,123 @@ namespace PrestaLibros.Services.Implementaciones
     /// </summary>
     public class LibroServiceImp : ILibroService
     {
+        #region Consumiendo a través de un repositorio
+
+        private readonly ILibroRepository _repository;
+
+        public LibroServiceImp(ILibroRepository repository) // Inyectar ILibroRepository
+        {
+            _repository = repository;
+        }
+
+        public void Agregar(Libro libro)
+        {
+            // Validaciones
+            ValidarLibro(libro);
+
+            libro.Disponible = true;
+            libro.PrestadoA = string.Empty;
+            libro.FechaPrestamo = DateTime.Now;
+
+            _repository.Add(libro);
+            _repository.SaveChanges();
+        }
+
+        public void Actualizar(Libro libro)
+        {
+            if (!_repository.Exists(libro.Id))
+                throw new KeyNotFoundException($"Libro con Id {libro.Id} no existe");
+
+            ValidarLibro(libro);
+
+            _repository.Update(libro);
+            _repository.SaveChanges();
+        }
+
+        public void Eliminar(int id)
+        {
+            if (!_repository.Exists(id))
+                throw new KeyNotFoundException($"Libro con Id {id} no existe");
+
+            _repository.Delete(id);
+            _repository.SaveChanges();
+        }
+
+        public Libro ObtenerPorId(int id)
+        {
+            var libro = _repository.GetById(id);
+
+            if (libro == null)
+                throw new KeyNotFoundException($"Libro con Id {id} no existe");
+
+            return libro;
+        }
+
+        public List<Libro> ObtenerTodos()
+        {
+            return _repository.GetAllWithRelations().ToList();
+        }
+
+        public void Prestar(int id, string nombreUsuario)
+        {
+            if (string.IsNullOrWhiteSpace(nombreUsuario))
+                throw new ArgumentException("Debe especificar el nombre de la persona");
+
+            var libro = _repository.GetById(id);
+
+            if (libro == null)
+                throw new KeyNotFoundException($"Libro con Id {id} no existe");
+
+            if (!libro.Disponible)
+                throw new InvalidOperationException($"El libro '{libro.Titulo}' ya está prestado a {libro.PrestadoA}");
+
+            libro.Disponible = false;
+            libro.PrestadoA = nombreUsuario;
+            libro.FechaPrestamo = DateTime.Now;
+
+            _repository.Update(libro);
+            _repository.SaveChanges();
+        }
+
+        public void Devolver(int id)
+        {
+            var libro = _repository.GetById(id);
+
+            if (libro == null)
+                throw new KeyNotFoundException($"Libro con Id {id} no existe");
+
+            if (libro.Disponible)
+                throw new InvalidOperationException($"El libro '{libro.Titulo}' no está prestado");
+
+            libro.Disponible = true;
+            libro.PrestadoA = string.Empty;
+
+            _repository.Update(libro);
+            _repository.SaveChanges();
+        }
+
+        private void ValidarLibro(Libro libro)
+        {
+            if (string.IsNullOrWhiteSpace(libro.Titulo))
+                throw new ArgumentException("El título es requerido");
+
+            if (libro.Titulo.Length > 200)
+                throw new ArgumentException("El título no puede exceder 200 caracteres");
+
+            if (libro.AnioPublicacion < 1000 || libro.AnioPublicacion > DateTime.Now.Year)
+                throw new ArgumentException($"El año debe estar entre 1000 y {DateTime.Now.Year}");
+
+            if (libro.AutorId <= 0)
+                throw new ArgumentException("Debe seleccionar un autor válido");
+
+            if (libro.GeneroId <= 0)
+                throw new ArgumentException("Debe seleccionar un género válido");
+        }
+
+        #endregion
+
+        #region Consumiendo directamente el DbContext (sin repositorio)
+        /*
         private readonly PrestaLibrosDbContext _context;
 
         /// <summary>
@@ -130,5 +246,7 @@ namespace PrestaLibros.Services.Implementaciones
                 _context.SaveChanges();
             }
         }
+        */
+        #endregion
     }
 }

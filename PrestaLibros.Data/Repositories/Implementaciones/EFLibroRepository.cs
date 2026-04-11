@@ -7,8 +7,105 @@ using System.Text;
 
 namespace PrestaLibros.Data.Repositories.Implementaciones
 {
-    internal class EFLibroRepository : ILibroRepository
+    public class EFLibroRepository : ILibroRepository
     {
+
+        private readonly PrestaLibrosDbContext _context;
+
+        public EFLibroRepository(PrestaLibrosDbContext context)
+        {
+            _context = context;
+        }
+
+        // Métodos CRUD básicos (sin SaveChanges)
+        public Libro? GetById(int id)
+        {
+            return _context.Libros.Find(id);
+        }
+
+        public IEnumerable<Libro> GetAll()
+        {
+            return _context.Libros.ToList();
+        }
+
+        public void Add(Libro libro)
+        {
+            _context.Libros.Add(libro);
+            // ❌ NO llamar SaveChanges() aquí
+        }
+
+        public void Update(Libro libro)
+        {
+            _context.Libros.Update(libro);
+            // ❌ NO llamar SaveChanges() aquí
+        }
+
+        public void Delete(int id)
+        {
+            var libro = GetById(id);
+            if (libro != null)
+            {
+                _context.Libros.Remove(libro);
+                // ❌ NO llamar SaveChanges() aquí
+            }
+        }
+
+        public bool Exists(int id)
+        {
+            return _context.Libros.Any(l => l.Id == id);
+        }
+
+        // Métodos específicos con Include
+        public Libro? GetByIdWithRelations(int id)
+        {
+            return _context.Libros
+                .Include(l => l.Autor)
+                .Include(l => l.Genero)
+                .FirstOrDefault(l => l.Id == id);
+        }
+
+        public IEnumerable<Libro> GetAllWithRelations()
+        {
+            return _context.Libros
+                .Include(l => l.Autor)
+                .Include(l => l.Genero)
+                .ToList();
+        }
+
+        public IEnumerable<Libro> GetLibrosDisponibles()
+        {
+            return _context.Libros
+                .Include(l => l.Autor)
+                .Include(l => l.Genero)
+                .Where(l => l.Disponible)
+                .ToList();
+        }
+
+        public IEnumerable<Libro> GetLibrosPorAutor(int autorId)
+        {
+            return _context.Libros
+                .Include(l => l.Autor)
+                .Include(l => l.Genero)
+                .Where(l => l.AutorId == autorId)
+                .ToList();
+        }
+
+        public IEnumerable<Libro> GetLibrosPorGenero(int generoId)
+        {
+            return _context.Libros
+                .Include(l => l.Autor)
+                .Include(l => l.Genero)
+                .Where(l => l.GeneroId == generoId)
+                .ToList();
+        }
+
+        public int SaveChanges()
+        {
+            return _context.SaveChanges();
+        }
+
+
+        /*
         private readonly PrestaLibrosDbContext _context;
 
         /// <summary>
@@ -154,5 +251,6 @@ namespace PrestaLibros.Data.Repositories.Implementaciones
         {
             throw new NotImplementedException();
         }
+        */
     }
 }

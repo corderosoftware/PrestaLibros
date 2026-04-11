@@ -13,6 +13,7 @@ namespace PrestaLibros.Data.Repositories.Interfaces
         void Update(T entity);
         void Delete(int id);
         bool Exists(int id);
+        int SaveChanges();
     }
 
 }

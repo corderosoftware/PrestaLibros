@@ -1,0 +1,22 @@
+@PrestaLibros.WebApi_HostAddress = http://localhost:5062
+
+GET {{PrestaLibros.WebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+### Obtener todos los libros
+GET {{PrestaLibros.WebApi_HostAddress}}/api/libros
+
+### Crear nuevo libro
+POST {{PrestaLibros.WebApi_HostAddress}}/api/libros
+Content-Type: application/json
+
+{
+  "titulo": "Introducción a Python",
+  "autorId": 1,
+  "generoId": 6,
+  "anioPublicacion": 1993
+}
+
+### Obtener libro por ID
+GET {{PrestaLibros.WebApi_HostAddress}}/api/libros/6

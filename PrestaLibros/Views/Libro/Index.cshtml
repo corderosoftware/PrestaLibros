@@ -1,13 +1,11 @@
-﻿@model List<Libro>
+﻿@model List<LibroIndexViewModel>
 
 @{
     ViewData["Title"] = "Gestión de Libros";
 }
 
-<!-- Título principal -->
 <h1>Listado de Libros</h1>
 
-<!-- Mensaje de éxito si existe en TempData -->
 @if (TempData["MsgCreate"] != null)
 {
     <div class="alert alert-success" role="alert">
@@ -36,10 +34,8 @@
     </div>
 }
 
-<!-- Botón para crear un nuevo libro -->
 <p><a asp-controller="Libro" asp-action="Create" class="btn btn-primary">Nuevo Libro</a></p>
 
-<!-- Tabla de libros -->
 <table class="table table-striped table-hover">
     <thead class="table-dark">
         <tr>
@@ -52,18 +48,13 @@
         </tr>
     </thead>
     <tbody>
-        <!-- Iterar sobre la lista de libros -->
         @foreach (var libro in Model)
         {
             <tr>
                 <td>@libro.Titulo</td>
-                <!-- Mostrar el nombre completo del autor -->
-                <td>@libro.Autor?.NombreCompleto</td>
-                <!-- Mostrar el nombre del género -->
-                <td>@libro.Genero?.Nombre</td>
-                <!-- Mostrar el año de publicación -->
+                <td>@libro.AutorNombre</td>
+                <td>@libro.GeneroNombre</td>
                 <td>@libro.AnioPublicacion</td>
-                <!-- Mostrar estado de disponibilidad del libro -->
                 <td>
                     @if (libro.Disponible)
                     {
@@ -71,18 +62,18 @@
                     }
                     else
                     {
-                        <span class="badge bg-danger">Prestado a @libro.PrestadoA</span>
+                        <span class="badge bg-danger">Prestado a @libro.PrestadoANombre</span>
                     }
                 </td>
-                <!-- Botones de acciones disponibles -->
                 <td>
-                    <!-- Botón para editar el libro -->
                     <a asp-controller="Libro" asp-action="Edit" asp-route-id="@libro.Id" class="btn btn-warning btn-sm">Editar</a>
 
-                    <!-- Botón para prestar el libro (solo si está disponible) -->
                     @if (libro.Disponible)
                     {
-                        <a asp-controller="Libro" asp-action="Prestar" asp-route-id="@libro.Id" class="btn btn-success btn-sm">Prestar</a>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-controller="Prestamo" asp-action="Create" asp-route-libroId="@libro.Id" class="btn btn-success btn-sm">Prestar</a>
+                        }
                     }
                 </td>
             </tr>
@@ -90,22 +81,9 @@
     </tbody>
 </table>
 
-<!-- Mensaje si no hay libros -->
 @if (Model.Count == 0)
 {
     <div class="alert alert-info" role="alert">
         No hay libros registrados. <a asp-controller="Libro" asp-action="Create">Crear uno</a>
     </div>
 }
-
-
-
-
-
-
-
-
-
-
-
-

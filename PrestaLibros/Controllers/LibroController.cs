@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PrestaLibros.Entidades;
 using PrestaLibros.Models;
@@ -10,20 +12,23 @@ namespace PrestaLibros.Controllers
     /// Incluye funcionalidades para listar, crear, editar y prestar libros.
     /// Utiliza ViewModels para manejar la validación y presentación de datos.
     /// </summary>
-    public class LibroController : Controller
+     public class LibroController : Controller
     {
         private readonly ILibroService _libroService;
         private readonly IAutorService _autorService;
         private readonly IGeneroService _generoService;
+        // Agregar UserManager en el constructor
+        private readonly UserManager<Usuario> _userManager;
 
         /// <summary>
         /// Constructor que inyecta los servicios por DI.
         /// </summary>
-        public LibroController(ILibroService libroService, IAutorService autorService, IGeneroService generoService)
+        public LibroController(ILibroService libroService, IAutorService autorService, IGeneroService generoService, UserManager<Usuario> userManager)
         {
             _libroService = libroService;
             _autorService = autorService;
             _generoService = generoService;
+            _userManager = userManager;
         }
 
         /// <summary>
@@ -31,10 +36,38 @@ namespace PrestaLibros.Controllers
         /// GET: /Libro/Index
         /// </summary>
         /// <returns>Vista con la lista de libros.</returns>
-        public IActionResult Index()
+        [Authorize(Roles = "Admin,Usuario")]
+        public async Task<IActionResult> Index()
         {
-            var Libros = _libroService.ObtenerTodos();
-            return View(Libros);
+            var libros = _libroService.ObtenerTodos();
+            var viewModel = new List<LibroIndexViewModel>();
+
+            foreach (var libro in libros)
+            {
+                string prestadoANombre = string.Empty;
+
+                if (!libro.Disponible && !string.IsNullOrEmpty(libro.PrestadoA))
+                {
+                    var usuario = await _userManager.FindByIdAsync(libro.PrestadoA);
+                    if (usuario != null)
+                    {
+                        prestadoANombre = $"{usuario.Nombre} {usuario.Apellido}";
+                    }
+                }
+
+                viewModel.Add(new LibroIndexViewModel
+                {
+                    Id = libro.Id,
+                    Titulo = libro.Titulo,
+                    AutorNombre = libro.Autor?.NombreCompleto ?? "",
+                    GeneroNombre = libro.Genero?.Nombre ?? "",
+                    AnioPublicacion = libro.AnioPublicacion,
+                    Disponible = libro.Disponible,
+                    PrestadoANombre = prestadoANombre
+                });
+            }
+
+            return View(viewModel);
         }
 
         /// <summary>
@@ -44,6 +77,7 @@ namespace PrestaLibros.Controllers
         /// </summary>
         /// <returns>Vista con el formulario de creación.</returns>
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
             // Crear el ViewModel con las listas de autores y géneros
@@ -65,6 +99,7 @@ namespace PrestaLibros.Controllers
         /// <returns>Redirige al listado de libros si es exitoso, vuelve a la vista si hay errores.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public IActionResult Create(LibroCreateViewModel viewModel)
         {
             // Validar que el modelo tenga datos válidos según las anotaciones de validación
@@ -104,6 +139,7 @@ namespace PrestaLibros.Controllers
         /// <param name="id">Id del libro a editar.</param>
         /// <returns>Vista con el formulario de edición.</returns>
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public IActionResult Edit(int id)
         {
             // Obtener el libro existente
@@ -140,6 +176,7 @@ namespace PrestaLibros.Controllers
         /// <returns>Redirige al listado de libros si es exitoso, vuelve a la vista si hay errores.</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public IActionResult Edit(LibroEditViewModel viewModel)
         {
             // Validar que el modelo tenga datos válidos
@@ -170,61 +207,6 @@ namespace PrestaLibros.Controllers
             viewModel.Generos = _generoService.ObtenerTodos();
 
             return View(viewModel);
-        }
-
-        /// <summary>
-        /// Acción GET que muestra el formulario para prestar un libro.
-        /// Verifica si el libro existe y está disponible.
-        /// GET: /Libro/Prestar/5
-        /// </summary>
-        /// <param name="id">Id del libro a prestar.</param>
-        /// <returns>Vista con el formulario de préstamo.</returns>
-        [HttpGet]
-        public IActionResult Prestar(int id)
-        {
-            var libro = _libroService.ObtenerPorId(id);
-            if (libro == null)
-            {
-                return NotFound();
-            }
-            return View(libro);
-        }
-
-        /// <summary>
-        /// Acción POST que procesa el préstamo de un libro.
-        /// Registra el nombre de la persona a quien se presta el libro.
-        /// POST: /Libro/Prestar/5
-        /// </summary>
-        /// <param name="id">Id del libro a prestar.</param>
-        /// <param name="PrestadoA">Nombre de la persona a quien se presta el libro.</param>
-        /// <returns>Redirige al listado de libros.</returns>
-        [HttpPost]
-        public IActionResult Prestar(int id, string PrestadoA)
-        {
-            var libro = _libroService.ObtenerPorId(id);
-
-            if (libro == null)
-            {
-                return NotFound();
-            }
-
-            // Validar que se haya proporcionado un nombre
-            if (string.IsNullOrWhiteSpace(PrestadoA))
-            {
-                TempData["MsgPrestarError"] = "Debe ingresar el nombre de la persona a quien prestar el libro.";
-                return RedirectToAction("Prestar", new { id });
-            }
-
-            if (libro.PrestadoA != string.Empty)
-            {
-                TempData["MsgPrestarError"] = $"El libro: {libro.Titulo} ya está prestado.";
-            }
-            else
-            {
-                _libroService.Prestar(id, PrestadoA);
-                TempData["MsgPrestar"] = $"Libro: {libro.Titulo} prestado exitosamente a {PrestadoA}.";
-            }
-            return RedirectToAction("Index");
         }
     }
 }
