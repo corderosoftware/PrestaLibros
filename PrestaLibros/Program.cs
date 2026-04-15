@@ -52,6 +52,8 @@ namespace PrestaLibros
             // ============================================================
             builder.Services.AddScoped<ILibroRepository, EFLibroRepository>();
             builder.Services.AddScoped<IPrestamoRepository, EFPrestamoRepository>();
+            builder.Services.AddScoped<ICarritoRepository, EFCarritoRepository>();
+            builder.Services.AddScoped<IOrdenRepository, EFOrdenRepository>();
 
             // ============================================================
             // Registrar servicios con inyección de dependencias
@@ -60,6 +62,8 @@ namespace PrestaLibros
             builder.Services.AddScoped<IGeneroService, GeneroServiceImp>();
             builder.Services.AddScoped<ILibroService, LibroServiceImp>();
             builder.Services.AddScoped<IPrestamoService, PrestamoServiceImp>();
+            builder.Services.AddScoped<ICarritoService, CarritoServiceImp>();
+            builder.Services.AddScoped<IOrdenService, OrdenServiceImp>();
 
             var app = builder.Build();
 

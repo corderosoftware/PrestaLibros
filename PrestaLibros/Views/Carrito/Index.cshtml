@@ -1,0 +1,74 @@
+﻿@model PrestaLibros.Models.CarritoViewModel
+
+@{
+    ViewData["Title"] = "Mi Carrito";
+}
+
+<h2>Mi Carrito de Compras</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (!Model.Items.Any())
+{
+    <div class="alert alert-info">
+        <p>Tu carrito está vacío.</p>
+        <a asp-controller="Libro" asp-action="Index" class="btn btn-primary">Ver Libros</a>
+    </div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Libro</th>
+                <th>Autor</th>
+                <th>Precio</th>
+                <th>Cantidad</th>
+                <th>Subtotal</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>@item.Titulo</td>
+                    <td>@item.Autor</td>
+                    <td>$@item.Precio.ToString("N2")</td>
+                    <td>
+                        <form asp-action="ActualizarCantidad" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <input type="number" name="cantidad" value="@item.Cantidad" min="1" class="form-control" style="width: 80px; display: inline;" />
+                            <button type="submit" class="btn btn-sm btn-primary">Actualizar</button>
+                        </form>
+                    </td>
+                    <td>$@item.Subtotal.ToString("N2")</td>
+                    <td>
+                        <form asp-action="Eliminar" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar este libro?')">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="4" class="text-end"><strong>Total:</strong></td>
+                <td colspan="2"><strong>$@Model.Total.ToString("N2")</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="mt-3">
+        <a asp-controller="Libro" asp-action="Index" class="btn btn-secondary">Seguir Comprando</a>
+        <a asp-action="Checkout" class="btn btn-success">Proceder al Pago</a>
+    </div>
+}

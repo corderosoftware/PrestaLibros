@@ -42,6 +42,10 @@ namespace PrestaLibros.Data
 
         public DbSet<Prestamo> Prestamos { get; set; }
 
+        public DbSet<CarritoItem> CarritoItems { get; set; }
+        public DbSet<Orden> Ordenes { get; set; }
+        public DbSet<OrdenDetalle> OrdenDetalles { get; set; }
+
         /// <summary>
         /// Configura el modelo de datos mediante Fluent API.
         /// Registra todas las configuraciones de entidades y aplica datos semilla.
@@ -56,6 +60,10 @@ namespace PrestaLibros.Data
             modelBuilder.ApplyConfiguration(new GeneroConfiguration());
             modelBuilder.ApplyConfiguration(new LibroConfiguration());
             modelBuilder.ApplyConfiguration(new PrestamoConfiguration());
+
+            modelBuilder.ApplyConfiguration(new CarritoItemConfiguration());
+            modelBuilder.ApplyConfiguration(new OrdenConfiguration());
+            modelBuilder.ApplyConfiguration(new OrdenDetalleConfiguration());
 
             /*
             modelBuilder.Entity<Usuario>(entity =>
@@ -149,7 +157,8 @@ namespace PrestaLibros.Data
                     AnioPublicacion = 1967,
                     Disponible = true,
                     PrestadoA = string.Empty,
-                    FechaPrestamo = fechaPrestamo
+                    FechaPrestamo = fechaPrestamo,
+                    Precio = 2599
                 },
                 new Libro
                 {
@@ -160,7 +169,8 @@ namespace PrestaLibros.Data
                     AnioPublicacion = 1605,
                     Disponible = true,
                     PrestadoA = string.Empty,
-                    FechaPrestamo = fechaPrestamo
+                    FechaPrestamo = fechaPrestamo,
+                    Precio = 1999
                 },
                 new Libro
                 {
@@ -171,7 +181,8 @@ namespace PrestaLibros.Data
                     AnioPublicacion = 2001,
                     Disponible = true,
                     PrestadoA = string.Empty,
-                    FechaPrestamo = fechaPrestamo
+                    FechaPrestamo = fechaPrestamo,
+                    Precio = 2999
                 }
             );
         }

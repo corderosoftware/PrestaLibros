@@ -202,6 +202,37 @@ namespace PrestaLibros.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("PrestaLibros.Entidades.CarritoItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaAgregado")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("LibroId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LibroId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("CarritoItems", (string)null);
+                });
+
             modelBuilder.Entity("PrestaLibros.Entidades.Genero", b =>
                 {
                     b.Property<int>("Id")
@@ -285,6 +316,11 @@ namespace PrestaLibros.Data.Migrations
                     b.Property<int>("GeneroId")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("Precio")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m);
+
                     b.Property<string>("PrestadoA")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -315,6 +351,7 @@ namespace PrestaLibros.Data.Migrations
                             Disponible = true,
                             FechaPrestamo = new DateTime(2026, 3, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             GeneroId = 1,
+                            Precio = 2599m,
                             PrestadoA = "",
                             Titulo = "Cien Años de Soledad"
                         },
@@ -326,6 +363,7 @@ namespace PrestaLibros.Data.Migrations
                             Disponible = true,
                             FechaPrestamo = new DateTime(2026, 3, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             GeneroId = 4,
+                            Precio = 1999m,
                             PrestadoA = "",
                             Titulo = "Don Quijote de la Mancha"
                         },
@@ -337,9 +375,72 @@ namespace PrestaLibros.Data.Migrations
                             Disponible = true,
                             FechaPrestamo = new DateTime(2026, 3, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             GeneroId = 5,
+                            Precio = 2999m,
                             PrestadoA = "",
                             Titulo = "La Sombra del Viento"
                         });
+                });
+
+            modelBuilder.Entity("PrestaLibros.Entidades.Orden", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("FechaOrden")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FechaOrden");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("Ordenes", (string)null);
+                });
+
+            modelBuilder.Entity("PrestaLibros.Entidades.OrdenDetalle", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LibroId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OrdenId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PrecioUnitario")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LibroId");
+
+                    b.HasIndex("OrdenId");
+
+                    b.ToTable("OrdenDetalles", (string)null);
                 });
 
             modelBuilder.Entity("PrestaLibros.Entidades.Prestamo", b =>
@@ -504,6 +605,25 @@ namespace PrestaLibros.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PrestaLibros.Entidades.CarritoItem", b =>
+                {
+                    b.HasOne("PrestaLibros.Entidades.Libro", "Libro")
+                        .WithMany()
+                        .HasForeignKey("LibroId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PrestaLibros.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Libro");
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("PrestaLibros.Entidades.Libro", b =>
                 {
                     b.HasOne("PrestaLibros.Entidades.Autor", "Autor")
@@ -523,6 +643,36 @@ namespace PrestaLibros.Data.Migrations
                     b.Navigation("Genero");
                 });
 
+            modelBuilder.Entity("PrestaLibros.Entidades.Orden", b =>
+                {
+                    b.HasOne("PrestaLibros.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("PrestaLibros.Entidades.OrdenDetalle", b =>
+                {
+                    b.HasOne("PrestaLibros.Entidades.Libro", "Libro")
+                        .WithMany()
+                        .HasForeignKey("LibroId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PrestaLibros.Entidades.Orden", "Orden")
+                        .WithMany("Detalles")
+                        .HasForeignKey("OrdenId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Libro");
+
+                    b.Navigation("Orden");
+                });
+
             modelBuilder.Entity("PrestaLibros.Entidades.Prestamo", b =>
                 {
                     b.HasOne("PrestaLibros.Entidades.Libro", "Libro")
@@ -540,6 +690,11 @@ namespace PrestaLibros.Data.Migrations
                     b.Navigation("Libro");
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("PrestaLibros.Entidades.Orden", b =>
+                {
+                    b.Navigation("Detalles");
                 });
 #pragma warning restore 612, 618
         }

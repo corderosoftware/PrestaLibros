@@ -63,5 +63,6 @@
         /// Se actualiza cada vez que se presta.
         /// </summary>
         public DateTime FechaPrestamo { get; set; } = DateTime.Now;
+        public decimal Precio { get; set; } = 0;
     }
 }

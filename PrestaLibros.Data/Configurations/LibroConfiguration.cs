@@ -40,6 +40,10 @@ namespace PrestaLibros.Data.Configurations
             builder.Property(l => l.FechaPrestamo)
                 .IsRequired();
 
+            builder.Property(l => l.Precio)
+                .HasColumnType("decimal(18,2)")
+                .HasDefaultValue(0);
+
             // Foreign Keys
             builder.Property(l => l.AutorId)
                 .IsRequired();

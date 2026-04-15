@@ -1,0 +1,56 @@
+﻿@model List<PrestaLibros.Models.OrdenViewModel>
+
+@{
+    ViewData["Title"] = "Mis Órdenes";
+}
+
+<h2>Mis Órdenes de Compra</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        <p>No tienes órdenes registradas.</p>
+        <a asp-controller="Libro" asp-action="Index" class="btn btn-primary">Ver Libros</a>
+    </div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Orden #</th>
+                <th>Fecha</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var orden in Model)
+            {
+                <tr>
+                    <td>@orden.Id</td>
+                    <td>@orden.FechaOrden.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>$@orden.Total.ToString("N2")</td>
+                    <td>
+                        @if (orden.Estado == "Completada")
+                        {
+                            <span class="badge bg-success">@orden.Estado</span>
+                        }
+                        else if (orden.Estado == "Pendiente")
+                        {
+                            <span class="badge bg-warning">@orden.Estado</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">@orden.Estado</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Confirmacion" asp-route-id="@orden.Id" class="btn btn-sm btn-info">Ver Detalles</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

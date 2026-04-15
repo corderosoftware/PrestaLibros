@@ -62,7 +62,14 @@
                     }
                     else
                     {
-                        <span class="badge bg-danger">Prestado a @libro.PrestadoANombre</span>
+                        if (!string.IsNullOrEmpty(libro.PrestadoANombre))
+                        {
+                            <span class="badge bg-danger">Prestado a @libro.PrestadoANombre</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">No Disponible</span>
+                        }                  
                     }
                 </td>
                 <td>
@@ -74,6 +81,19 @@
                         {
                             <a asp-controller="Prestamo" asp-action="Create" asp-route-libroId="@libro.Id" class="btn btn-success btn-sm">Prestar</a>
                         }
+                    }
+                    @if (libro.Disponible)
+                    {
+                        <form asp-controller="Carrito" asp-action="Agregar" method="post" class="d-inline">
+                            <input type="hidden" name="libroId" value="@libro.Id" />
+                            <button type="submit" class="btn btn-sm btn-success">
+                                <i class="bi bi-cart-plus"></i> Agregar al Carrito
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">No Disponible</span>
                     }
                 </td>
             </tr>

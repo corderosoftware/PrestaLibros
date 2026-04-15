@@ -1,0 +1,45 @@
+﻿@model PrestaLibros.Models.CarritoViewModel
+
+@{
+    ViewData["Title"] = "Confirmar Compra";
+}
+
+<h2>Confirmar Compra</h2>
+
+<div class="card">
+    <div class="card-body">
+        <h4>Resumen de tu pedido</h4>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Libro</th>
+                    <th>Cantidad</th>
+                    <th>Precio</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@item.Titulo</td>
+                            <td>@item.Cantidad</td>
+                            <td>$@item.Precio.ToString("N2")</td>
+                            <td>$@item.Subtotal.ToString("N2")</td>
+                        </tr>
+                    }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                    <td><strong>$@Model.Total.ToString("N2")</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <form asp-action="ConfirmarCompra" method="post">
+            <button type="submit" class="btn btn-success btn-lg">Confirmar y Pagar</button>
+            <a asp-action="Index" class="btn btn-secondary">Volver al Carrito</a>
+        </form>
+    </div>
+</div>

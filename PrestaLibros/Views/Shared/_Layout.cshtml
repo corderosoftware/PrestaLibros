@@ -1,4 +1,7 @@
-﻿<!DOCTYPE html>
+﻿@inject PrestaLibros.Services.Interfaces.ICarritoService CarritoService
+@inject Microsoft.AspNetCore.Identity.UserManager<PrestaLibros.Entidades.Usuario> UserManager
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -53,6 +56,25 @@
                     <ul class="navbar-nav ms-auto">
                         @if (User.Identity.IsAuthenticated)
                         {
+                            var usuarioId = UserManager.GetUserId(User);
+                            var cantidadItems = CarritoService.ObtenerCantidadItems(usuarioId);
+                            
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Carrito" asp-action="Index">
+                                    @if (cantidadItems > 0)
+                                    {
+                                        <span class="badge bg-danger">@cantidadItems</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Carrito" asp-action="MisOrdenes">Mis Órdenes</a>
+                            </li>
+                        }
+                    </ul>
+                    <ul class="navbar-nav ms-auto">
+                        @if (User.Identity.IsAuthenticated)
+                        {
                             <li class="nav-item">
                                 <span class="nav-link">Hola, @User.Identity.Name</span>
                             </li>
@@ -67,12 +89,8 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Account" asp-action="Login">Iniciar Sesión</a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Account" asp-action="Register">Registrarse</a>
-                            </li>
                         }
                     </ul>
-
                 </div>
             </div>
         </nav>
